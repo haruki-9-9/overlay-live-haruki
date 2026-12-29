@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay teks live</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --latar:#1d1b3a;
+    --teks:#ffffff;
+    --aksen:#ffcf4a;
+    --ukuran:clamp(11px,2.1vw,42px);
+  }
+  html,body{margin:0;height:100%;overflow:hidden;background:transparent}
+  body.preview{background:#3b3f4a}
+  .bar{
+    position:absolute;bottom:6vh;
+    display:flex;align-items:center;gap:.6em;
+    padding:.35em .9em .35em .6em;
+    font:700 var(--ukuran)/1.5 "Baloo 2",system-ui,sans-serif;
+    color:var(--teks);background:var(--latar);border-radius:99px;
+  }
+  .titik{width:.55em;height:.55em;border-radius:50%;background:var(--aksen);animation:denyut 1.6s ease-in-out infinite}
+  .jendela{overflow:hidden;white-space:pre;transition:width .6s cubic-bezier(.7,0,.2,1)}
+  .teks{display:inline-block}
+  .kiri{left:2vw}
+  .kanan{right:2vw}
+  .teks span{
+    display:inline-block;opacity:0;transform:translateY(100%);filter:blur(6px);
+    transition:transform .5s cubic-bezier(.2,.9,.3,1.3),opacity .35s,filter .35s;
+    transition-delay:calc(var(--i) * 22ms);
+  }
+  .teks span.masuk{opacity:1;transform:none;filter:none}
+  .teks span.keluar{opacity:0;transform:translateY(-100%);filter:blur(6px)}
+  .titik{width:1.5em;height:1.5em;display:grid;place-items:center;font-size:.85em;transition:background .6s}
+  .ikon{display:inline-block}
+  .ikon.pop{animation:pop .7s cubic-bezier(.2,.9,.3,1.5)}
+  .bar{isolation:isolate;animation:apung 4s ease-in-out infinite}
+  .kilau{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+  .kilau::after{content:"";position:absolute;top:0;bottom:0;width:18%;left:-30%;transform:skewX(-20deg);
+    background:linear-gradient(90deg,transparent,#fff5,transparent);animation:sapu 5s ease-in-out infinite}
+  .garis{position:absolute;left:1.4em;right:1.4em;bottom:.1em;height:.09em;border-radius:9px;
+    background:var(--aksen);transform-origin:left;transition:background .6s}
+  .bintang{position:absolute;color:var(--aksen);pointer-events:none;animation:percik .9s ease-out forwards}
+  @keyframes denyut{50%{transform:scale(.88)}}
+  @keyframes pop{from{transform:scale(0) rotate(-180deg)}}
+  @keyframes apung{50%{transform:translateY(-.15em)}}
+  @keyframes sapu{0%,60%{left:-30%}100%{left:130%}}
+  @keyframes percik{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:translate(var(--x),var(--y)) scale(1.1) rotate(180deg)}}
+</style>
+</head>
+<body>
+<div class="bar kiri">
+  <div class="titik"><span class="ikon"></span></div>
+  <div class="jendela"><div class="teks"></div></div>
+  <div class="kilau"></div>
+  <div class="garis"></div>
+</div>
+<div class="bar kanan">
+  <div class="titik"><span class="ikon"></span></div>
+  <div class="jendela"><div class="teks"></div></div>
+  <div class="kilau"></div>
+  <div class="garis"></div>
+</div>
+
+<script>
+// ===== GANTI DI SINI =====
+const KIRI = {   // info joki
+  pesan: ["Open joki Genshin Impact", "Eksplorasi & quest", "Farming material", "Rawat akun", "Ascend karakter", "Order lewat DM ya gaess", "Tanya-tanya? DM aja", "Proses aman & terpercaya"],
+  ikon:  ["🎮", "🗺️", "💎", "🛡️", "⚔️", "📩", "💬", "✅"],
+  warna: ["#60c8ff", "#4ade80", "#ffcf4a", "#c4a1ff"],
+  detik: 5
+};
+const KANAN = {  // sapaan
+  pesan: ["Welcome to my stream!", "Yuk ajak ngobrol, guys", "Jangan lupa follow ya", "Bantu tap-tap layar, gaess", "Link donate ada di bio", "Makasih udah mampir!"],
+  ikon:  ["👋", "💬", "⭐", "👆", "🎁", "💛"],
+  warna: ["#ffcf4a", "#ff6b9d", "#4ade80", "#60c8ff"],
+  detik: 4
+};
+// =========================
+
+if (location.search.includes("preview")) document.body.classList.add("preview");
+
+function jalankan(bar, data) {
+  const teks = bar.querySelector(".teks");
+  const jendela = teks.parentElement;
+  const ikon = bar.querySelector(".ikon");
+  const garis = bar.querySelector(".garis");
+  let n = 0;
+
+  function hias() {
+    bar.style.setProperty("--aksen", data.warna[n % data.warna.length]);
+    ikon.textContent = data.ikon[n % data.ikon.length];
+    ikon.classList.remove("pop");
+    ikon.offsetWidth;
+    ikon.classList.add("pop");
+    garis.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}], {duration: data.detik * 1000, fill:"forwards"});
+    for (let i = 0; i < 10; i++) {
+      const b = document.createElement("span");
+      b.className = "bintang";
+      b.textContent = "✦";
+      b.style.left = Math.random() * 100 + "%";
+      b.style.top = Math.random() * 60 + "%";
+      b.style.setProperty("--x", (Math.random() - .5) * 2 + "em");
+      b.style.setProperty("--y", -(Math.random() * 1.5 + .3) + "em");
+      b.onanimationend = () => b.remove();
+      bar.append(b);
+    }
+  }
+
+  function tampilkan() {
+    hias();
+    teks.replaceChildren(...Array.from(data.pesan[n]).map((huruf, i) => {
+      const s = document.createElement("span");
+      s.textContent = huruf;
+      s.style.setProperty("--i", i);
+      return s;
+    }));
+    jendela.style.width = teks.offsetWidth + "px";
+    teks.offsetHeight; // paksa render sebelum animasi
+    [...teks.children].forEach(s => s.classList.add("masuk"));
+
+    setTimeout(() => {
+      [...teks.children].forEach(s => s.classList.add("keluar"));
+      n = (n + 1) % data.pesan.length;
+      setTimeout(tampilkan, 500 + teks.children.length * 22);
+    }, data.detik * 1000);
+  }
+
+  addEventListener("resize", () => jendela.style.width = teks.offsetWidth + "px");
+  tampilkan();
+}
+
+document.fonts.ready.then(() => {
+  jalankan(document.querySelector(".kiri"), KIRI);
+  jalankan(document.querySelector(".kanan"), KANAN);
+});
+</script>
+</body>
+</html>
